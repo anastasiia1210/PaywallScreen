@@ -1,0 +1,34 @@
+#if DEBUG
+import SwiftUI
+import UIKit
+
+extension UIDevice {
+    static let deviceDidShake = Notification.Name("deviceDidShake")
+}
+
+extension UIWindow {
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        super.motionEnded(motion, with: event)
+        if motion == .motionShake {
+            NotificationCenter.default.post(name: UIDevice.deviceDidShake, object: nil)
+        }
+    }
+}
+
+private struct ShakeModifier: ViewModifier {
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: UIDevice.deviceDidShake)) { _ in
+                action()
+            }
+    }
+}
+
+extension View {
+    func onShake(perform action: @escaping () -> Void) -> some View {
+        modifier(ShakeModifier(action: action))
+    }
+}
+#endif
